@@ -2,6 +2,7 @@
 
 namespace Axioma\NewsBundle\Entity;
 
+use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\Mapping AS ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -12,6 +13,7 @@ use Gedmo\Mapping\Annotation as Gedmo;
  * @ORM\Table(name="news", indexes={
  *      @ORM\Index(name="news_key_idx", columns={"slug"})
  * })
+ * @Gedmo\TranslationEntity(class="Axioma\NewsBundle\Entity\NewsTranslation")
  * @ORM\HasLifecycleCallbacks
  * @UniqueEntity("slug")
  */
@@ -70,10 +72,17 @@ class News
     private $updatedAt;
 
     /**
+     * @ORM\OneToMany(targetEntity="NewsTranslation", mappedBy="object", cascade={"persist", "remove"})
+     * @var ArrayCollection
+     */
+    protected $translations;
+
+    /**
      * Construct
      */
     public function __construct()
     {
+        $this->translations = new ArrayCollection();
     }
 
     /**
@@ -192,6 +201,56 @@ class News
     public function getUpdatedAt()
     {
         return $this->updatedAt;
+    }
+
+    /**
+     * Set translations
+     *
+     * @param ArrayCollection $translations
+     * @return $this
+     */
+    public function setTranslations(ArrayCollection $translations)
+    {
+        $this->translations = $translations;
+
+        return $this;
+    }
+
+    /**
+     * Get translations
+     *
+     * @return ArrayCollection
+     */
+    public function getTranslations()
+    {
+        return $this->translations;
+    }
+
+    /**
+     * Adds translations.
+     *
+     * @param NewsTranslation $translation
+     *
+     * @return $this
+     */
+    public function addTranslation(NewsTranslation $translation)
+    {
+        if (!$this->translations->contains($translation)) {
+            $this->translations[] = $translation;
+            $translation->setObject($this);
+        }
+
+        return $this;
+    }
+
+    /**
+     * Remove translations
+     *
+     * @param \Axioma\NewsBundle\Entity\NewsTranslation $translations
+     */
+    public function removeTranslation(\Axioma\NewsBundle\Entity\NewsTranslation $translations)
+    {
+        $this->translations->removeElement($translations);
     }
 
 

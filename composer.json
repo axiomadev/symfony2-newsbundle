@@ -15,7 +15,8 @@
     },
     "require": {
         "php": ">=5.3.3",
-        "stof/doctrine-extensions-bundle": "dev-master"
+        "stof/doctrine-extensions-bundle": "dev-master",
+         "a2lix/translation-form-bundle": "1.*@dev"
     },
 
     "minimum-stability": "dev",
