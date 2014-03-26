@@ -1,0 +1,23 @@
+{
+    "name": "axioma/news-bundle",
+    "type": "symfony-bundle",
+    "description": "News bundle",
+    "keywords": ["news", "bundle"],
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Vladislav Krupenkin",
+            "email": "krupenkins@gmail.com"
+        }
+    ],
+    "autoload": {
+        "psr-0": { "Axioma\\NewsBundle": "" }
+    },
+    "require": {
+        "php": ">=5.3.3",
+        "stof/doctrine-extensions-bundle": "dev-master"
+    },
+
+    "minimum-stability": "dev",
+    "target-dir": "Axioma/NewsBundle"
+}

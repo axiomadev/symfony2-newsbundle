@@ -1,0 +1,12 @@
+parameters:
+    axioma.news.admin.group: 'Контент'
+    axioma.news.admin.label: 'Новости'
+
+services:
+
+    axioma.admin.news:
+        class: Axioma\NewsBundle\Admin\NewsAdmin
+        arguments: [null, Axioma\NewsBundle\Entity\News, null]
+        tags:
+            - { name: sonata.admin, manager_type: orm, group: %axioma.news.admin.group%, label: %axioma.news.admin.label% }
+
