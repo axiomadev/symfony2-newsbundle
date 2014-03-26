@@ -82,7 +82,7 @@ class NewsAdmin extends Admin
                     'attr' => array('class' => 'tinymce')
                 )
             )
-            ->add('created_at')
+            ->add('createdAt')
             ->add('isActive');
     }
 
