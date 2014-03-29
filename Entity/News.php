@@ -55,7 +55,6 @@ class News
      */
     protected $content;
 
-
     /**
      * @var \DateTime
      *
@@ -69,6 +68,12 @@ class News
      * @ORM\Column(name="updated_at", type="datetime")
      */
     private $updatedAt;
+
+    /**
+     * @ORM\Column(type="datetime")
+     * @Assert\NotBlank
+     */
+    protected $publishedAt;
 
     /**
      * @ORM\OneToMany(targetEntity="NewsTranslation", mappedBy="object", cascade={"persist", "remove"})
@@ -200,6 +205,24 @@ class News
     public function getUpdatedAt()
     {
         return $this->updatedAt;
+    }
+
+    /**
+     * @param \DateTime $date
+     */
+    public function setPublishedAt($date)
+    {
+        $this->publishedAt = $date;
+    }
+
+    /**
+     * Get publishedAt
+     *
+     * @return \DateTime
+     */
+    public function getPublishedAt()
+    {
+        return $this->publishedAt;
     }
 
     /**

@@ -51,7 +51,8 @@ class NewsAdmin extends Admin
     {
         $listMapper
             ->add('title')
-            ->add('createdAt')
+            ->add('publishedAt')
+            ->add('updatedAt')
             ->add('isActive', null, array('editable' => true))
             ->add(
                 '_action',
@@ -93,12 +94,28 @@ class NewsAdmin extends Admin
                      <br> Если оставить пустым - сгенерируется автоматически.'
                 )
             )
-            ->add('createdAt', 'genemu_jquerydate', array(
+            ->add(
+                'createdAt',
+                'genemu_jquerydate',
+                array(
                     'required' => false,
                     'widget' => 'single_text',
                     'disabled' => true,
                     'read_only' => true
-                ))
+                )
+            )
+            ->add(
+                'publishedAt',
+                'genemu_jquerydate',
+                array(
+                    'required' => true,
+                    'widget' => 'single_text',
+                    'years' => array(
+                        'min' => date("Y"),
+                        'max' => date("Y") + 2
+                    )
+                )
+            )
             ->add('isActive');
 
         $formMapper
