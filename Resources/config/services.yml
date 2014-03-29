@@ -1,6 +1,7 @@
 parameters:
     axioma.news.admin.group: 'Контент'
     axioma.news.admin.label: 'Новости'
+    axioma.news.admin.i18n_form_type: 'a2lix_translations_gedmo'
 
 services:
 

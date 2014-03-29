@@ -28,6 +28,7 @@ class News
 
     /**
      * @ORM\Column(name="title", type="string", length=255)
+     * @Gedmo\Translatable
      * @Assert\NotBlank
      * @Assert\Length(
      *      max="255"
@@ -49,6 +50,7 @@ class News
 
     /**
      * @ORM\Column(name="content", type="string", length=255)
+     * @Gedmo\Translatable
      * @Assert\NotBlank
      * @Assert\Length(
      *      max="255"

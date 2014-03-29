@@ -66,24 +66,34 @@ class NewsAdmin extends Admin
      */
     protected function configureFormFields(FormMapper $formMapper)
     {
+        $i18nFormType = $this->getConfigurationPool()
+            ->getContainer()
+            ->getParameter('axioma.news.admin.i18n_form_type');
+
+        $i18nFields = array(
+            'title' => array(array('required' => true)),
+            'content' => array(
+                'required' => true,
+                'attr' => array('class' => 'tinymce'),
+            )
+        );
+
         $formMapper
-            ->add('title', 'text', array('required' => true))
             ->add('slug', null,
                 array(
                     'help' => 'Это поле представляет собой параметр URL: http://site.ru/news/{slug}.
                      <br> Если оставить пустым - сгенерируется автоматически.'
                 )
             )
-            ->add(
-                'content',
-                'textarea',
-                array(
-                    'required' => true,
-                    'attr' => array('class' => 'tinymce')
-                )
-            )
             ->add('createdAt')
             ->add('isActive');
+
+        $formMapper
+            ->add('translations', $i18nFormType, array(
+                    'translatable_class' => 'Axioma\NewsBundle\Entity\News',
+                    'fields' => $i18nFields
+                ))
+        ;
     }
 
 }
