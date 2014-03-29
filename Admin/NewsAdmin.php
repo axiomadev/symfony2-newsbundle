@@ -53,12 +53,16 @@ class NewsAdmin extends Admin
             ->add('title')
             ->add('createdAt')
             ->add('isActive', null, array('editable' => true))
-            ->add('_action', '_action', array(
-                'actions' => array(
-                    'edit' => array(),
-                    'delete' => array(),
+            ->add(
+                '_action',
+                '_action',
+                array(
+                    'actions' => array(
+                        'edit' => array(),
+                        'delete' => array(),
+                    )
                 )
-            ));
+            );
     }
 
     /**
@@ -71,7 +75,9 @@ class NewsAdmin extends Admin
             ->getParameter('axioma.news.admin.i18n_form_type');
 
         $i18nFields = array(
-            'title' => array(array('required' => true)),
+            'title' => array(
+                'required' => true
+            ),
             'content' => array(
                 'required' => true,
                 'attr' => array('class' => 'tinymce'),
@@ -79,21 +85,31 @@ class NewsAdmin extends Admin
         );
 
         $formMapper
-            ->add('slug', null,
+            ->add(
+                'slug',
+                null,
                 array(
                     'help' => 'Это поле представляет собой параметр URL: http://site.ru/news/{slug}.
                      <br> Если оставить пустым - сгенерируется автоматически.'
                 )
             )
-            ->add('createdAt')
+            ->add('createdAt', 'genemu_jquerydate', array(
+                    'required' => false,
+                    'widget' => 'single_text',
+                    'disabled' => true,
+                    'read_only' => true
+                ))
             ->add('isActive');
 
         $formMapper
-            ->add('translations', $i18nFormType, array(
+            ->add(
+                'translations',
+                $i18nFormType,
+                array(
                     'translatable_class' => 'Axioma\NewsBundle\Entity\News',
                     'fields' => $i18nFields
-                ))
-        ;
+                )
+            );
     }
 
 }

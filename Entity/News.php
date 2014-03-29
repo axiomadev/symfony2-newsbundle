@@ -49,12 +49,9 @@ class News
     private $isActive;
 
     /**
-     * @ORM\Column(name="content", type="string", length=255)
+     * @ORM\Column(name="content", type="text")
      * @Gedmo\Translatable
      * @Assert\NotBlank
-     * @Assert\Length(
-     *      max="255"
-     * )
      */
     protected $content;
 
