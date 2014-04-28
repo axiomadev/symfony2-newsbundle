@@ -34,14 +34,14 @@ class News
     protected $title;
 
     /**
-     * @ORM\Column(type="string", unique=true, length=255, nullable=true)
+     * @ORM\Column(name="slug", type="string", unique=true, length=255, nullable=true)
      * @Gedmo\Slug(fields={"title"})
      */
     private $slug;
 
 
     /**
-     * @ORM\Column(type="boolean", nullable=true)
+     * @ORM\Column(name="is_active", type="boolean", nullable=true)
      */
     private $isActive;
 
@@ -53,7 +53,6 @@ class News
      * )
      */
     protected $content;
-
 
     /**
      * @var \DateTime
@@ -70,11 +69,11 @@ class News
     private $updatedAt;
 
     /**
-     * Construct
+     * @var \DateTime
+     *
+     * @ORM\Column(name="published_at", type="datetime")
      */
-    public function __construct()
-    {
-    }
+    private $publishedAt;
 
     /**
      * Get id
@@ -194,6 +193,26 @@ class News
         return $this->updatedAt;
     }
 
+    /**
+     * @param $publishedAt
+     * @return $this
+     */
+    public function setPublishedAt($publishedAt)
+    {
+        $this->publishedAt = $publishedAt;
+
+        return $this;
+    }
+
+    /**
+     * Get publishedAt
+     *
+     * @return \DateTime
+     */
+    public function getPublishedAt()
+    {
+        return $this->publishedAt;
+    }
 
     /**
      * @return string
