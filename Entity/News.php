@@ -37,14 +37,14 @@ class News
     protected $title;
 
     /**
-     * @ORM\Column(type="string", unique=true, length=255, nullable=true)
+     * @ORM\Column(name="slug", type="string", unique=true, length=255, nullable=true)
      * @Gedmo\Slug(fields={"title"})
      */
     private $slug;
 
 
     /**
-     * @ORM\Column(type="boolean", nullable=true)
+     * @ORM\Column(name="is_active", type="boolean", nullable=true)
      */
     private $isActive;
 
@@ -70,7 +70,7 @@ class News
     private $updatedAt;
 
     /**
-     * @ORM\Column(type="datetime")
+     * @ORM\Column(name="published_at", type="datetime")
      * @Assert\NotBlank
      */
     protected $publishedAt;
