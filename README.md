@@ -31,7 +31,7 @@ Installation
         "new Axioma\NewsBundle\NewsBundle(),"
 
     - Install new assets:
-        php app/console assets:publish web --symlink
+        php app/console assets:install web --symlink
 
     - Update your database schema:
         php app/console doctrine:schema:update --force
