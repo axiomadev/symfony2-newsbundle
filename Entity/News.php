@@ -5,6 +5,7 @@ namespace Axioma\NewsBundle\Entity;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\Mapping AS ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Validator\Constraints as Assert;
 use Gedmo\Mapping\Annotation as Gedmo;
 
@@ -19,6 +20,11 @@ use Gedmo\Mapping\Annotation as Gedmo;
  */
 class News
 {
+    /**
+     * @var array
+     */
+    public static $newsThumbFilter = array('thumb');
+
     /**
      * @ORM\Id
      * @ORM\Column(type="integer")
@@ -40,13 +46,13 @@ class News
      * @ORM\Column(name="slug", type="string", unique=true, length=255, nullable=true)
      * @Gedmo\Slug(fields={"title"})
      */
-    private $slug;
+    protected $slug;
 
 
     /**
      * @ORM\Column(name="is_active", type="boolean", nullable=true)
      */
-    private $isActive;
+    protected $isActive;
 
     /**
      * @ORM\Column(name="content", type="text")
@@ -56,18 +62,19 @@ class News
     protected $content;
 
     /**
-     * @var \DateTime
-     *
-     * @ORM\Column(name="created_at", type="datetime")
+     * @ORM\Column(name="image", type="string", length=255, nullable=true)
      */
-    private $createdAt;
+    protected $image;
 
     /**
-     * @var \DateTime
-     *
-     * @ORM\Column(name="updated_at", type="datetime")
+     * @ORM\Column(name="image_thumb", type="string", length=255, nullable=true)
      */
-    private $updatedAt;
+    protected $imageThumb;
+
+    /**
+     * @ORM\Column(name="image_big_thumb", type="string", length=255, nullable=true)
+     */
+    protected $imageBigThumb;
 
     /**
      * @ORM\Column(name="published_at", type="datetime")
@@ -76,10 +83,31 @@ class News
     protected $publishedAt;
 
     /**
+     * @var \DateTime
+     *
+     * @ORM\Column(name="created_at", type="datetime")
+     */
+    protected $createdAt;
+
+    /**
+     * @var \DateTime
+     *
+     * @ORM\Column(name="updated_at", type="datetime")
+     */
+    protected $updatedAt;
+
+    /**
      * @ORM\OneToMany(targetEntity="NewsTranslation", mappedBy="object", cascade={"persist", "remove"})
      * @var ArrayCollection
      */
     protected $translations;
+
+    /**
+     * Variable for file uploading
+     *
+     * @var UploadedFile|null
+     */
+    protected $file;
 
     /**
      * Construct
@@ -169,6 +197,92 @@ class News
         return $this->content;
     }
 
+    /**
+     * Set image
+     *
+     * @param string $image
+     * @return News
+     */
+    public function setImage($image)
+    {
+        $this->image = $image;
+
+        return $this;
+    }
+
+    /**
+     * Get image
+     *
+     * @return string
+     */
+    public function getImage()
+    {
+        return $this->image;
+    }
+
+    /**
+     * Set image thumb
+     *
+     * @param string $image
+     * @return News
+     */
+    public function setImageThumb($image)
+    {
+        $this->imageThumb = $image;
+
+        return $this;
+    }
+
+    /**
+     * Get image thumb
+     *
+     * @return string
+     */
+    public function getImageThumb()
+    {
+        return $this->imageThumb;
+    }
+
+    /**
+     * Set image big thumb
+     *
+     * @param string $image
+     * @return News
+     */
+    public function setImageBigThumb($image)
+    {
+        $this->imageBigThumb = $image;
+
+        return $this;
+    }
+
+    /**
+     * Get image thumb
+     *
+     * @return string
+     */
+    public function getImageBigThumb()
+    {
+        return $this->imageBigThumb;
+    }
+
+    /**
+     * @param \DateTime $date
+     */
+    public function setPublishedAt($date)
+    {
+        $this->publishedAt = $date;
+    }
+
+    /**
+     * Get publishedAt
+     *
+     * @return \DateTime
+     */
+    public function getPublishedAt()
+    {
+        return $this->publishedAt;
+    }
 
     /**
      * @ORM\PrePersist
@@ -208,37 +322,6 @@ class News
     }
 
     /**
-     * @param \DateTime $date
-     */
-    public function setPublishedAt($date)
-    {
-        $this->publishedAt = $date;
-    }
-
-    /**
-     * Get publishedAt
-     *
-     * @return \DateTime
-     */
-    public function getPublishedAt()
-    {
-        return $this->publishedAt;
-    }
-
-    /**
-     * Set translations
-     *
-     * @param ArrayCollection $translations
-     * @return $this
-     */
-    public function setTranslations(ArrayCollection $translations)
-    {
-        $this->translations = $translations;
-
-        return $this;
-    }
-
-    /**
      * Get translations
      *
      * @return ArrayCollection
@@ -275,7 +358,6 @@ class News
         $this->translations->removeElement($translations);
     }
 
-
     /**
      * @return string
      */
@@ -283,4 +365,55 @@ class News
     {
         return '' . $this->getTitle();
     }
+
+    /**
+     * Sets file.
+     *
+     * @param UploadedFile|null $file
+     */
+    public function setFile($file)
+    {
+        $this->file = $file;
+    }
+
+    /**
+     * Get file.
+     *
+     * @return UploadedFile|null
+     */
+    public function getFile()
+    {
+        return $this->file;
+    }
+
+    /**
+     * Get uplaod path for image files relative to root upload path
+     *
+     * @return string
+     */
+    public function getUploadPath()
+    {
+        return '/news';
+    }
+
+    /**
+     * Get root web path
+     *
+     * @return string
+     */
+    public function getRootWebPath()
+    {
+        return realpath(__DIR__ . '/../../../../../../web');
+    }
+
+    /**
+     * Get full upload path relative to root web path
+     *
+     * @return string
+     */
+    public function getFullUploadPath()
+    {
+        return '/uploads' . $this->getUploadPath();
+    }
+
 }

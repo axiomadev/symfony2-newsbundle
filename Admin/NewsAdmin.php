@@ -2,20 +2,191 @@
 
 namespace Axioma\NewsBundle\Admin;
 
+use Imagine\Gd\Imagine;
 use Sonata\AdminBundle\Admin\Admin;
 use Sonata\AdminBundle\Datagrid\DatagridMapper;
 use Sonata\AdminBundle\Form\FormMapper;
 use Sonata\AdminBundle\Datagrid\ListMapper;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
  * News admin
  */
 class NewsAdmin extends Admin
 {
-    protected $baseRouteName = 'news';
-    protected $baseRoutePattern = 'news';
-    protected $classnameLabel = 'news';
+    /**
+     * @var bool
+     */
+    public $imageEnabled;
 
+    /**
+     * @var bool
+     */
+    public $imageRequired;
+
+    /**
+     * @var array
+     */
+    public $thumbs;
+
+    /**
+     * @var array
+     */
+    public $dimensions;
+
+    /**
+     * @param string $code
+     * @param string $class
+     * @param string $baseControllerName
+     * @param array $imageParameters
+     */
+    public function __construct($code, $class, $baseControllerName, $imageParameters)
+    {
+        parent::__construct($code, $class, $baseControllerName);
+
+        $this->imageEnabled = $imageParameters['enabled'];
+        $this->imageRequired = $imageParameters['required'];
+        $this->thumbs = $imageParameters['thumbs'];
+        $this->dimensions = $imageParameters['dimensions'];
+    }
+
+    // Start of image processing
+
+    /**
+     * @param \Axioma\NewsBundle\Entity\News $object
+     * @return mixed|void
+     */
+    public function preUpdate($object)
+    {
+        if ($this->imageEnabled) {
+            $this->uploadImages($object);
+        }
+    }
+
+    /**
+     * @param \Axioma\NewsBundle\Entity\News $object
+     * @return mixed|void
+     */
+    public function prePersist($object)
+    {
+        if ($this->imageEnabled) {
+            $this->uploadImages($object);
+        }
+    }
+
+    /**
+     * @param \Axioma\NewsBundle\Entity\News $object
+     */
+    public function uploadImages($object)
+    {
+        // 1. Upload original image
+        if (false !== $image = $this->uploadFile($object)) {
+
+            // 2. Delete old image if exists
+            if ($object->getImage()) {
+                $this->deleteFiles($object);
+            }
+
+            // 3. Update entity fields
+            $object->setImage($image);
+            $object->setFile(null);
+
+            // 4. Check if thumbs are needed
+            foreach ($this->thumbs as $imageThumb) {
+
+                $setter = 'setImage' . ucfirst($imageThumb);
+
+                $fullImagePath = $object->getRootWebPath() . $image;
+                $imagine = new Imagine();
+                $original = $imagine->open($fullImagePath);
+                $thumb = $imagine->open($fullImagePath);
+                $thumbPath = $object->getRootWebPath() . $object->getFullUploadPath()
+                    . DIRECTORY_SEPARATOR . $imageThumb . '-' . basename($image);
+                $thumbName = $object->getFullUploadPath() . '/' . $imageThumb . '-' . basename($image);
+
+                // 4a. Check if resize is needed
+                if (array_key_exists($imageThumb, $this->dimensions)) {
+
+                    if (array_key_exists('width', $this->dimensions[$imageThumb]) && $original->getSize()->getWidth(
+                        ) > $this->dimensions[$imageThumb]['width']
+                    ) {
+                        $thumb->resize($thumb->getSize()->widen($this->dimensions[$imageThumb]['width']));
+                    }
+
+                    if (array_key_exists('height', $this->dimensions[$imageThumb]) && $thumb->getSize()->getHeight(
+                        ) > $this->dimensions[$imageThumb]['height']
+                    ) {
+                        $thumb->resize($thumb->getSize()->heighten($this->dimensions[$imageThumb]['height']));
+                    }
+                }
+
+                // 4b. Save thumbs
+                $thumb->save($thumbPath);
+                $object->$setter($thumbName);
+            }
+        }
+    }
+
+    /**
+     * Upload file
+     *
+     * @param \Axioma\NewsBundle\Entity\News $object
+     * @param string $uploadPath
+     * @param string $fileName
+     * @return bool|string
+     */
+    protected function uploadFile($object, $uploadPath = null, $fileName = null)
+    {
+        $file = $object->getFile();
+        if (!$file instanceof UploadedFile) {
+            return false;
+        }
+
+        if (null === $fileName) {
+            if (null === $ext = $file->guessExtension()) {
+                $ext = $file->getExtension();
+            }
+
+            $fileName = sha1(uniqid(mt_rand(), true));
+
+            if (null !== $ext) {
+                $fileName .= '.' . $ext;
+            }
+        }
+
+        $fullUploadPath = $object->getFullUploadPath($uploadPath);
+        $rootPath = $object->getRootWebPath();
+
+        $movePath = $rootPath . $fullUploadPath;
+
+        $file->move($movePath, $fileName);
+
+        return $fullUploadPath . '/' . $fileName;
+    }
+
+    /**
+     * @param \Axioma\NewsBundle\Entity\News $object
+     */
+    protected function deleteFiles($object)
+    {
+        $fs = new Filesystem();
+
+        // Remove main file
+        if ($object->getImage() !== null && $fs->exists($object->getRootWebPath() . $object->getImage())) {
+            $fs->remove($object->getRootWebPath() . $object->getImage());
+        }
+
+        // Remove thumbs if any
+        foreach ($this->thumbs as $imageThumb) {
+            $getter = 'getImage' . ucfirst($imageThumb);
+            if ($object->$getter() !== null && $fs->exists($object->getRootWebPath() . $object->$getter())) {
+                $fs->remove($object->getRootWebPath() . $object->$getter());
+            }
+        }
+    }
+
+    // End of image processing
 
     /**
      * Get administer icon
@@ -41,7 +212,8 @@ class NewsAdmin extends Admin
     protected function configureDatagridFilters(DatagridMapper $mapper)
     {
         $mapper
-            ->add('title');
+            ->add('title')
+            ->add('isActive');
     }
 
     /**
@@ -71,20 +243,6 @@ class NewsAdmin extends Admin
      */
     protected function configureFormFields(FormMapper $formMapper)
     {
-        $i18nFormType = $this->getConfigurationPool()
-            ->getContainer()
-            ->getParameter('axioma.news.admin.i18n_form_type');
-
-        $i18nFields = array(
-            'title' => array(
-                'required' => true
-            ),
-            'content' => array(
-                'required' => true,
-                'attr' => array('class' => 'tinymce'),
-            )
-        );
-
         $formMapper
             ->add(
                 'slug',
@@ -117,6 +275,38 @@ class NewsAdmin extends Admin
                 )
             )
             ->add('isActive');
+
+        if ($this->imageEnabled) {
+
+            $obj = $this->getSubject();
+            $path = $obj->getId() ? $obj->getImage() : '';
+            $required = $this->imageRequired && !$obj->getId();
+
+            $formMapper->add(
+                'file',
+                'image',
+                array(
+                    'required' => $required,
+                    'path' => $path,
+                    'width' => 300,
+                    'height' => 300
+                )
+            );
+        }
+
+        $i18nFormType = $this->getConfigurationPool()
+            ->getContainer()
+            ->getParameter('axioma.news.admin.i18n_form_type');
+
+        $i18nFields = array(
+            'title' => array(
+                'required' => true
+            ),
+            'content' => array(
+                'required' => true,
+                'attr' => array('class' => 'tinymce'),
+            )
+        );
 
         $formMapper
             ->add(
