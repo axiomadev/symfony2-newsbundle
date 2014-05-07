@@ -43,11 +43,10 @@ class News
     protected $title;
 
     /**
-     * @ORM\Column(name="slug", type="string", unique=true, length=255, nullable=true)
-     * @Gedmo\Slug(fields={"title"})
+     * @ORM\Column(type="string", unique=true, length=255, nullable=false)
+     * @Gedmo\Slug(fields={"title"}, separator="_", updatable=false, unique=true)
      */
-    protected $slug;
-
+    private $slug;
 
     /**
      * @ORM\Column(name="is_active", type="boolean", nullable=true)
@@ -363,7 +362,7 @@ class News
      */
     public function __toString()
     {
-        return '' . $this->getTitle();
+        return (string)$this->getTitle();
     }
 
     /**

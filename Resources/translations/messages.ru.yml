@@ -1,7 +1,11 @@
-Slug: 'Алиас'
-Title: Название
-Content: Содержание
-File: Картинка
-isActive: Активно
-Action: Действия
-'News List': Список новостей
+admin.News.slug: 'Алиас'
+admin.News.title: 'Название'
+admin.News.content: 'Содержание'
+admin.News.isActive: 'Активно'
+admin.News.publishedAt: 'Дата публикации'
+admin.News.updatedAt: 'Дата обновления'
+admin.News.createdAt: 'Дата создания'
+admin.News.file: 'Картинка'
+Action: 'Действия'
+'News List': 'Список новостей'
+a2lix.Translation.tab: 'Переводы'

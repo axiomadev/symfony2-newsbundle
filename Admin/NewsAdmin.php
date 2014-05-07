@@ -212,8 +212,8 @@ class NewsAdmin extends Admin
     protected function configureDatagridFilters(DatagridMapper $mapper)
     {
         $mapper
-            ->add('title')
-            ->add('isActive');
+            ->add('title', null, array('label' => 'admin.News.title',))
+            ->add('isActive', null, array('label' => 'admin.News.isActive',));
     }
 
     /**
@@ -222,10 +222,10 @@ class NewsAdmin extends Admin
     protected function configureListFields(ListMapper $listMapper)
     {
         $listMapper
-            ->add('title')
-            ->add('publishedAt')
-            ->add('updatedAt')
-            ->add('isActive', null, array('editable' => true))
+            ->add('title', null, array('label' => 'admin.News.title',))
+            ->add('publishedAt', null, array('label' => 'admin.News.publishedAt',))
+            ->add('updatedAt', null, array('label' => 'admin.News.updatedAt',))
+            ->add('isActive', null, array('label' => 'admin.News.isActive', 'editable' => true))
             ->add(
                 '_action',
                 '_action',
@@ -248,6 +248,8 @@ class NewsAdmin extends Admin
                 'slug',
                 null,
                 array(
+                    'required' => false,
+                    'label' => 'admin.News.slug',
                     'help' => 'Это поле представляет собой параметр URL: http://site.ru/news/{slug}.
                      <br> Если оставить пустым - сгенерируется автоматически.'
                 )
@@ -256,6 +258,7 @@ class NewsAdmin extends Admin
                 'createdAt',
                 'genemu_jquerydate',
                 array(
+                    'label' => 'admin.News.createdAt',
                     'required' => false,
                     'widget' => 'single_text',
                     'disabled' => true,
@@ -266,6 +269,7 @@ class NewsAdmin extends Admin
                 'publishedAt',
                 'genemu_jquerydate',
                 array(
+                    'label' => 'admin.News.publishedAt',
                     'required' => true,
                     'widget' => 'single_text',
                     'years' => array(
@@ -274,7 +278,7 @@ class NewsAdmin extends Admin
                     )
                 )
             )
-            ->add('isActive');
+            ->add('isActive', null, array('label' => 'admin.News.isActive'));
 
         if ($this->imageEnabled) {
 
@@ -286,6 +290,7 @@ class NewsAdmin extends Admin
                 'file',
                 'image',
                 array(
+                    'label' => 'admin.News.file',
                     'required' => $required,
                     'path' => $path,
                     'width' => 300,
@@ -300,11 +305,13 @@ class NewsAdmin extends Admin
 
         $i18nFields = array(
             'title' => array(
-                'required' => true
+                'required' => true,
+                'label' => 'admin.News.title',
             ),
             'content' => array(
                 'required' => true,
                 'attr' => array('class' => 'tinymce'),
+                'label' => 'admin.News.content',
             )
         );
 
@@ -313,10 +320,22 @@ class NewsAdmin extends Admin
                 'translations',
                 $i18nFormType,
                 array(
+                    'label' => 'a2lix.Translation.tab',
                     'translatable_class' => 'Axioma\NewsBundle\Entity\News',
                     'fields' => $i18nFields
                 )
             );
     }
 
+    /**
+     * Delete images before object delete
+     *
+     * @param $object
+     */
+    protected function preDelete($object)
+    {
+        if ($this->imageEnabled) {
+            $this->deleteFiles($object);
+        }
+    }
 }
