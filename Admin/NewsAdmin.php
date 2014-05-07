@@ -332,7 +332,7 @@ class NewsAdmin extends Admin
      *
      * @param $object
      */
-    protected function preRemove($object)
+    public function preRemove($object)
     {
         if ($this->imageEnabled) {
             $this->deleteFiles($object);
