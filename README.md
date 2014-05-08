@@ -15,6 +15,8 @@ Installation
     2. Enable the Bundle
     3. Install assets
     4. Update database schema
+    5. For image support - create directories with write permissions in root web directory
+    6. (Optionally) Configure bundle
 
 
     - Add line to the block "require":
@@ -31,7 +33,31 @@ Installation
         "new Axioma\NewsBundle\NewsBundle(),"
 
     - Install new assets:
-        php app/console assets:publish web --symlink
+        php app/console assets:install web --symlink
 
     - Update your database schema:
         php app/console doctrine:schema:update --force
+
+    - If you'll use images - create in root web directory 2 directories and set write permissions to:
+        /uploads/news
+
+    - (Optionally) Configuration
+        Bundle has image upload support with 2 thumbs. Full configuration in services.yml:
+            axioma.news.image:
+                enabled:     1
+                required:    1
+                thumbs:      [ 'thumb', 'bigThumb' ]
+                dimensions:  { thumb: {width: 300, height: 200}, bigThumb: {width: 500, height: 300}}
+
+        If you want to disable image upload in form - set
+            enabled: 0
+        If you want to make image non-required in form - set
+            required: 0
+        If you doens't want to generate thumbs after upload - set
+            thumbs: []
+        If you want to configure thumb sizes - change dimensions config for appropriate thumb:
+            dimensions:  { thumb: {width: 300, height: 200}, bigThumb: {width: 500, height: 300}}
+
+        If you want to change category group and label - add 2 parameters to your services.yml:
+            axioma.news.admin.group: 'Контент'
+            axioma.news.admin.label: 'Новости'

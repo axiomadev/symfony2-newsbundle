@@ -4,8 +4,10 @@ namespace Axioma\NewsBundle\Entity;
 
 use Doctrine\ORM\Mapping AS ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Validator\Constraints as Assert;
 use Gedmo\Mapping\Annotation as Gedmo;
+use Doctrine\Common\Collections\ArrayCollection;
 
 /**
  * @ORM\Entity
@@ -17,6 +19,11 @@ use Gedmo\Mapping\Annotation as Gedmo;
  */
 class News
 {
+    /**
+     * @var array
+     */
+    public static $newsThumbFilter = array('thumb');
+
     /**
      * @ORM\Id
      * @ORM\Column(type="integer")
@@ -34,11 +41,10 @@ class News
     protected $title;
 
     /**
-     * @ORM\Column(name="slug", type="string", unique=true, length=255, nullable=true)
-     * @Gedmo\Slug(fields={"title"})
+     * @ORM\Column(type="string", unique=true, length=255, nullable=false)
+     * @Gedmo\Slug(fields={"title"}, separator="_", updatable=false, unique=true)
      */
     private $slug;
-
 
     /**
      * @ORM\Column(name="is_active", type="boolean", nullable=true)
@@ -46,34 +52,52 @@ class News
     private $isActive;
 
     /**
-     * @ORM\Column(name="content", type="string", length=255)
+     * @ORM\Column(name="content", type="text")
      * @Assert\NotBlank
-     * @Assert\Length(
-     *      max="255"
-     * )
      */
     protected $content;
+
+    /**
+     * @ORM\Column(name="image", type="string", length=255, nullable=true)
+     */
+    protected $image;
+
+    /**
+     * @ORM\Column(name="image_thumb", type="string", length=255, nullable=true)
+     */
+    protected $imageThumb;
+
+    /**
+     * @ORM\Column(name="image_big_thumb", type="string", length=255, nullable=true)
+     */
+    protected $imageBigThumb;
+
+    /**
+     * @ORM\Column(name="published_at", type="datetime")
+     * @Assert\NotBlank
+     */
+    protected $publishedAt;
 
     /**
      * @var \DateTime
      *
      * @ORM\Column(name="created_at", type="datetime")
      */
-    private $createdAt;
+    protected $createdAt;
 
     /**
      * @var \DateTime
      *
      * @ORM\Column(name="updated_at", type="datetime")
      */
-    private $updatedAt;
+    protected $updatedAt;
 
     /**
-     * @var \DateTime
+     * Variable for file uploading
      *
-     * @ORM\Column(name="published_at", type="datetime")
+     * @var UploadedFile|null
      */
-    private $publishedAt;
+    protected $file;
 
     /**
      * Get id
@@ -155,6 +179,74 @@ class News
         return $this->content;
     }
 
+    /**
+     * Set image
+     *
+     * @param string $image
+     * @return News
+     */
+    public function setImage($image)
+    {
+        $this->image = $image;
+
+        return $this;
+    }
+
+    /**
+     * Get image
+     *
+     * @return string
+     */
+    public function getImage()
+    {
+        return $this->image;
+    }
+
+    /**
+     * Set image thumb
+     *
+     * @param string $image
+     * @return News
+     */
+    public function setImageThumb($image)
+    {
+        $this->imageThumb = $image;
+
+        return $this;
+    }
+
+    /**
+     * Get image thumb
+     *
+     * @return string
+     */
+    public function getImageThumb()
+    {
+        return $this->imageThumb;
+    }
+
+    /**
+     * Set image big thumb
+     *
+     * @param string $image
+     * @return News
+     */
+    public function setImageBigThumb($image)
+    {
+        $this->imageBigThumb = $image;
+
+        return $this;
+    }
+
+    /**
+     * Get image thumb
+     *
+     * @return string
+     */
+    public function getImageBigThumb()
+    {
+        return $this->imageBigThumb;
+    }
 
     /**
      * @ORM\PrePersist
@@ -219,6 +311,56 @@ class News
      */
     public function __toString()
     {
-        return '' . $this->getTitle();
+        return (string)$this->getTitle();
+    }
+
+    /**
+     * Sets file.
+     *
+     * @param UploadedFile|null $file
+     */
+    public function setFile($file)
+    {
+        $this->file = $file;
+    }
+
+    /**
+     * Get file.
+     *
+     * @return UploadedFile|null
+     */
+    public function getFile()
+    {
+        return $this->file;
+    }
+
+    /**
+     * Get uplaod path for image files relative to root upload path
+     *
+     * @return string
+     */
+    public function getUploadPath()
+    {
+        return '/news';
+    }
+
+    /**
+     * Get root web path
+     *
+     * @return string
+     */
+    public function getRootWebPath()
+    {
+        return realpath(__DIR__ . '/../../../../../../web');
+    }
+
+    /**
+     * Get full upload path relative to root web path
+     *
+     * @return string
+     */
+    public function getFullUploadPath()
+    {
+        return '/uploads' . $this->getUploadPath();
     }
 }

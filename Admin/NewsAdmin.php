@@ -2,10 +2,13 @@
 
 namespace Axioma\NewsBundle\Admin;
 
+use Imagine\Gd\Imagine;
 use Sonata\AdminBundle\Admin\Admin;
 use Sonata\AdminBundle\Datagrid\DatagridMapper;
 use Sonata\AdminBundle\Form\FormMapper;
 use Sonata\AdminBundle\Datagrid\ListMapper;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
  * News admin
@@ -16,6 +19,178 @@ class NewsAdmin extends Admin
     protected $baseRoutePattern = 'news';
     protected $classnameLabel = 'news';
 
+    /**
+     * @var bool
+     */
+    public $imageEnabled;
+
+    /**
+     * @var bool
+     */
+    public $imageRequired;
+
+    /**
+     * @var array
+     */
+    public $thumbs;
+
+    /**
+     * @var array
+     */
+    public $dimensions;
+
+    /**
+     * @param string $code
+     * @param string $class
+     * @param string $baseControllerName
+     * @param array $imageParameters
+     */
+    public function __construct($code, $class, $baseControllerName, $imageParameters)
+    {
+        parent::__construct($code, $class, $baseControllerName);
+
+        $this->imageEnabled = $imageParameters['enabled'];
+        $this->imageRequired = $imageParameters['required'];
+        $this->thumbs = $imageParameters['thumbs'];
+        $this->dimensions = $imageParameters['dimensions'];
+    }
+
+    // Start of image processing
+
+    /**
+     * @param \Axioma\NewsBundle\Entity\News $object
+     * @return mixed|void
+     */
+    public function preUpdate($object)
+    {
+        if ($this->imageEnabled) {
+            $this->uploadImages($object);
+        }
+    }
+
+    /**
+     * @param \Axioma\NewsBundle\Entity\News $object
+     * @return mixed|void
+     */
+    public function prePersist($object)
+    {
+        if ($this->imageEnabled) {
+            $this->uploadImages($object);
+        }
+    }
+
+    /**
+     * @param \Axioma\NewsBundle\Entity\News $object
+     */
+    public function uploadImages($object)
+    {
+        // 1. Upload original image
+        if (false !== $image = $this->uploadFile($object)) {
+
+            // 2. Delete old image if exists
+            if ($object->getImage()) {
+                $this->deleteFiles($object);
+            }
+
+            // 3. Update entity fields
+            $object->setImage($image);
+            $object->setFile(null);
+
+            // 4. Check if thumbs are needed
+            foreach ($this->thumbs as $imageThumb) {
+
+                $setter = 'setImage' . ucfirst($imageThumb);
+
+                $fullImagePath = $object->getRootWebPath() . $image;
+                $imagine = new Imagine();
+                $original = $imagine->open($fullImagePath);
+                $thumb = $imagine->open($fullImagePath);
+                $thumbPath = $object->getRootWebPath() . $object->getFullUploadPath()
+                    . DIRECTORY_SEPARATOR . $imageThumb . '-' . basename($image);
+                $thumbName = $object->getFullUploadPath() . '/' . $imageThumb . '-' . basename($image);
+
+                // 4a. Check if resize is needed
+                if (array_key_exists($imageThumb, $this->dimensions)) {
+
+                    if (array_key_exists('width', $this->dimensions[$imageThumb]) && $original->getSize()->getWidth(
+                        ) > $this->dimensions[$imageThumb]['width']
+                    ) {
+                        $thumb->resize($thumb->getSize()->widen($this->dimensions[$imageThumb]['width']));
+                    }
+
+                    if (array_key_exists('height', $this->dimensions[$imageThumb]) && $thumb->getSize()->getHeight(
+                        ) > $this->dimensions[$imageThumb]['height']
+                    ) {
+                        $thumb->resize($thumb->getSize()->heighten($this->dimensions[$imageThumb]['height']));
+                    }
+                }
+
+                // 4b. Save thumbs
+                $thumb->save($thumbPath);
+                $object->$setter($thumbName);
+            }
+        }
+    }
+
+    /**
+     * Upload file
+     *
+     * @param \Axioma\NewsBundle\Entity\News $object
+     * @param string $uploadPath
+     * @param string $fileName
+     * @return bool|string
+     */
+    protected function uploadFile($object, $uploadPath = null, $fileName = null)
+    {
+        $file = $object->getFile();
+        if (!$file instanceof UploadedFile) {
+            return false;
+        }
+
+        if (null === $fileName) {
+            if (null === $ext = $file->guessExtension()) {
+                $ext = $file->getExtension();
+            }
+
+            $fileName = sha1(uniqid(mt_rand(), true));
+
+            if (null !== $ext) {
+                $fileName .= '.' . $ext;
+            }
+        }
+
+        $fullUploadPath = $object->getFullUploadPath($uploadPath);
+        $rootPath = $object->getRootWebPath();
+
+        $movePath = $rootPath . $fullUploadPath;
+
+        $file->move($movePath, $fileName);
+
+        return $fullUploadPath . '/' . $fileName;
+    }
+
+    /**
+     * @param \Axioma\NewsBundle\Entity\News $object
+     */
+    protected function deleteFiles($object)
+    {
+        $fs = new Filesystem();
+
+        // Remove main file
+        if ($object->getImage() !== null && $fs->exists($object->getRootWebPath() . $object->getImage())) {
+            $fs->remove($object->getRootWebPath() . $object->getImage());
+        }
+
+        // Remove thumbs if any
+        foreach ($this->thumbs as $imageThumb) {
+            $getter = 'getImage' . ucfirst($imageThumb);
+            if ($object->$getter() !== null && $fs->exists($object->getRootWebPath() . $object->$getter())) {
+                $fs->remove($object->getRootWebPath() . $object->$getter());
+            }
+        }
+    }
+
+    // End of image processing
 
     /**
      * Get administer icon
@@ -41,7 +216,8 @@ class NewsAdmin extends Admin
     protected function configureDatagridFilters(DatagridMapper $mapper)
     {
         $mapper
-            ->add('title');
+            ->add('title', null, array('label' => 'admin.News.title',))
+            ->add('isActive', null, array('label' => 'admin.News.isActive'));
     }
 
     /**
@@ -50,15 +226,20 @@ class NewsAdmin extends Admin
     protected function configureListFields(ListMapper $listMapper)
     {
         $listMapper
-            ->add('title')
-            ->add('createdAt')
-            ->add('isActive', null, array('editable' => true))
-            ->add('_action', '_action', array(
-                'actions' => array(
-                    'edit' => array(),
-                    'delete' => array(),
+            ->add('title', null, array('label' => 'admin.News.title',))
+            ->add('publishedAt', null, array('label' => 'admin.News.publishedAt',))
+            ->add('updatedAt', null, array('label' => 'admin.News.updatedAt',))
+            ->add('isActive', null, array('label' => 'admin.News.isActive', 'editable' => true))
+            ->add(
+                '_action',
+                '_action',
+                array(
+                    'actions' => array(
+                        'edit' => array(),
+                        'delete' => array(),
+                    )
                 )
-            ));
+            );
     }
 
     /**
@@ -67,11 +248,68 @@ class NewsAdmin extends Admin
     protected function configureFormFields(FormMapper $formMapper)
     {
         $formMapper
-            ->add('title', 'text', array('required' => true))
-            ->add('slug', null,
+            ->add(
+                'slug',
+                null,
                 array(
+                    'required' => false,
+                    'label' => 'admin.News.slug',
                     'help' => 'Это поле представляет собой параметр URL: http://site.ru/news/{slug}.
                      <br> Если оставить пустым - сгенерируется автоматически.'
+                )
+            )
+            ->add(
+                'createdAt',
+                'genemu_jquerydate',
+                array(
+                    'label' => 'admin.News.createdAt',
+                    'required' => false,
+                    'widget' => 'single_text',
+                    'disabled' => true,
+                    'read_only' => true
+                )
+            )
+            ->add(
+                'publishedAt',
+                'genemu_jquerydate',
+                array(
+                    'label' => 'admin.News.publishedAt',
+                    'required' => true,
+                    'widget' => 'single_text',
+                    'years' => array(
+                        'min' => date("Y"),
+                        'max' => date("Y") + 2
+                    )
+                )
+            );
+
+        if ($this->imageEnabled) {
+
+            $obj = $this->getSubject();
+            $path = $obj->getId() ? $obj->getImage() : '';
+            $required = $this->imageRequired && !$obj->getId();
+
+            $formMapper
+                ->add(
+                    'file',
+                    'image',
+                    array(
+                        'label' => 'admin.News.file',
+                        'required' => $required,
+                        'path' => $path,
+                        'width' => 300,
+                        'height' => 300
+                    )
+                );
+        }
+
+        $formMapper
+            ->add(
+                'title',
+                null,
+                array(
+                    'required' => true,
+                    'label' => 'admin.News.title',
                 )
             )
             ->add(
@@ -79,11 +317,22 @@ class NewsAdmin extends Admin
                 'textarea',
                 array(
                     'required' => true,
-                    'attr' => array('class' => 'tinymce')
+                    'attr' => array('class' => 'tinymce'),
+                    'label' => 'admin.News.content',
                 )
             )
-            ->add('createdAt')
-            ->add('isActive');
+            ->add('isActive', null, array('label' => 'admin.News.isActive'));
     }
 
+    /**
+     * Delete images before object delete
+     *
+     * @param $object
+     */
+    public function preRemove($object)
+    {
+        if ($this->imageEnabled) {
+            $this->deleteFiles($object);
+        }
+    }
 }
