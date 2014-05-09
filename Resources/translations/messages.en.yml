@@ -1,4 +1,5 @@
 admin.News.slug: 'Slug'
+admin.News.slugHelp: 'This field looks like URL parameter: http://site.ru/news/{slug}.<br> This parameter will be generated automaticaly if keep it empty.'
 admin.News.title: 'Title'
 admin.News.content: 'Content'
 admin.News.isActive: 'Is Active'
