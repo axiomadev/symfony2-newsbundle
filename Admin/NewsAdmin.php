@@ -254,8 +254,7 @@ class NewsAdmin extends Admin
                 array(
                     'required' => false,
                     'label' => 'admin.News.slug',
-                    'help' => 'Это поле представляет собой параметр URL: http://site.ru/news/{slug}.
-                     <br> Если оставить пустым - сгенерируется автоматически.'
+                    'help' => 'admin.News.slugHelp'
                 )
             )
             ->add(
