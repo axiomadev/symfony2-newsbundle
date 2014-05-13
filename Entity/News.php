@@ -49,7 +49,7 @@ class News
     /**
      * @ORM\Column(name="is_active", type="boolean", nullable=true)
      */
-    private $isActive;
+    protected $isActive;
 
     /**
      * @ORM\Column(name="content", type="text")
@@ -249,6 +249,24 @@ class News
     }
 
     /**
+     * @param \DateTime $date
+     */
+    public function setPublishedAt($date)
+    {
+        $this->publishedAt = $date;
+    }
+
+    /**
+     * Get publishedAt
+     *
+     * @return \DateTime
+     */
+    public function getPublishedAt()
+    {
+        return $this->publishedAt;
+    }
+
+    /**
      * @ORM\PrePersist
      */
     public function setCreatedAt()
@@ -285,26 +303,6 @@ class News
         return $this->updatedAt;
     }
 
-    /**
-     * @param $publishedAt
-     * @return $this
-     */
-    public function setPublishedAt($publishedAt)
-    {
-        $this->publishedAt = $publishedAt;
-
-        return $this;
-    }
-
-    /**
-     * Get publishedAt
-     *
-     * @return \DateTime
-     */
-    public function getPublishedAt()
-    {
-        return $this->publishedAt;
-    }
 
     /**
      * @return string
@@ -363,4 +361,5 @@ class News
     {
         return '/uploads' . $this->getUploadPath();
     }
+
 }
