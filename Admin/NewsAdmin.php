@@ -9,6 +9,7 @@ use Sonata\AdminBundle\Form\FormMapper;
 use Sonata\AdminBundle\Datagrid\ListMapper;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\Validator\Constraints as Assert;
 
 /**
  * News admin
@@ -39,7 +40,7 @@ class NewsAdmin extends Admin
      * @param string $code
      * @param string $class
      * @param string $baseControllerName
-     * @param array $imageParameters
+     * @param array  $imageParameters
      */
     public function __construct($code, $class, $baseControllerName, $imageParameters)
     {
@@ -55,6 +56,7 @@ class NewsAdmin extends Admin
 
     /**
      * @param \Axioma\NewsBundle\Entity\News $object
+     *
      * @return mixed|void
      */
     public function preUpdate($object)
@@ -66,6 +68,7 @@ class NewsAdmin extends Admin
 
     /**
      * @param \Axioma\NewsBundle\Entity\News $object
+     *
      * @return mixed|void
      */
     public function prePersist($object)
@@ -132,8 +135,9 @@ class NewsAdmin extends Admin
      * Upload file
      *
      * @param \Axioma\NewsBundle\Entity\News $object
-     * @param string $uploadPath
-     * @param string $fileName
+     * @param string                         $uploadPath
+     * @param string                         $fileName
+     *
      * @return bool|string
      */
     protected function uploadFile($object, $uploadPath = null, $fileName = null)
@@ -285,6 +289,8 @@ class NewsAdmin extends Admin
             $path = $obj->getId() ? $obj->getImage() : '';
             $required = $this->imageRequired && !$obj->getId();
 
+            $config = $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.image');
+
             $formMapper->add(
                 'file',
                 'image',
@@ -293,7 +299,12 @@ class NewsAdmin extends Admin
                     'required' => $required,
                     'path' => $path,
                     'width' => 300,
-                    'height' => 300
+                    'height' => 300,
+                    'constraints' => array(
+                        new Assert\Image(array(
+                            'maxSize' => $config['max_size']
+                        ))
+                    )
                 )
             );
         }

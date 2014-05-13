@@ -2,6 +2,7 @@ parameters:
     axioma.news.image:
         enabled:     1
         required:    1
+        max_size:    '2M'
         thumbs:      [ 'thumb', 'bigThumb' ]
         dimensions:  { thumb: {width: 300, height: 200}, bigThumb: {width: 500, height: 300}}
 

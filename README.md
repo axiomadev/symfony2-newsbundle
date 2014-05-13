@@ -42,10 +42,12 @@ Installation
         /uploads/news
 
     - (Optionally) Configuration
-        Bundle has image upload support with 2 thumbs. Full configuration in services.yml:
+        Bundle has image upload support with 2 thumbs. Default maximal image size to upload is 2 MB.
+        Full configuration in services.yml:
             axioma.news.image:
                 enabled:     1
                 required:    1
+                max_size:    '2M'
                 thumbs:      [ 'thumb', 'bigThumb' ]
                 dimensions:  { thumb: {width: 300, height: 200}, bigThumb: {width: 500, height: 300}}
 
@@ -53,6 +55,8 @@ Installation
             enabled: 0
         If you want to make image non-required in form - set
             required: 0
+        If you want to change maximal image size - set
+            max_size: any_digitM (in megabytes) or any_digitK (in kilobytes) - see http://symfony.com/doc/2.3/reference/constraints/File.html#maxsize
         If you doens't want to generate thumbs after upload - set
             thumbs: []
         If you want to configure thumb sizes - change dimensions config for appropriate thumb:
