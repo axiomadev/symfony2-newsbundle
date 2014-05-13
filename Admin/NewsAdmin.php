@@ -205,14 +205,6 @@ class NewsAdmin extends Admin
     /**
      * {@inheritDoc}
      */
-    public function getBatchActions()
-    {
-        return array();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
     protected function configureDatagridFilters(DatagridMapper $mapper)
     {
         $mapper
@@ -340,7 +332,9 @@ class NewsAdmin extends Admin
     /**
      * Delete images before object delete
      *
-     * @param $object
+     * @param mixed $object
+     *
+     * @return mixed|void
      */
     public function preRemove($object)
     {
