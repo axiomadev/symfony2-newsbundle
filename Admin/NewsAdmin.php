@@ -209,7 +209,7 @@ class NewsAdmin extends Admin
     {
         $mapper
             ->add('title', null, array('label' => 'admin.News.title',))
-            ->add('isActive', null, array('label' => 'admin.News.isActive',));
+            ->add('isActive', null, array('label' => 'admin.News.isActive'));
     }
 
     /**
