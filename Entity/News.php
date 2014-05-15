@@ -20,10 +20,6 @@ use Gedmo\Mapping\Annotation as Gedmo;
  */
 class News
 {
-    /**
-     * @var array
-     */
-    public static $newsThumbFilter = array('thumb');
 
     /**
      * @ORM\Id
