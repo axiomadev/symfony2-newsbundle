@@ -19,10 +19,6 @@ use Doctrine\Common\Collections\ArrayCollection;
  */
 class News
 {
-    /**
-     * @var array
-     */
-    public static $newsThumbFilter = array('thumb');
 
     /**
      * @ORM\Id
