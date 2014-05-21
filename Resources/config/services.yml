@@ -6,6 +6,8 @@ parameters:
         thumbs:      [ 'thumb', 'bigThumb' ]
         dimensions:  { thumb: {width: 300, height: 200}, bigThumb: {width: 500, height: 300}}
 
+    axioma.news.date.locale: 'ru_RU'
+    axioma.news.date.format: "dd MMMM y' г.', HH:mm:ss"
     axioma.news.admin.group: 'Контент'
     axioma.news.admin.label: 'Новости'
 
