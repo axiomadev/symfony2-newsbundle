@@ -66,9 +66,12 @@ Installation
             axioma.news.admin.group: 'Контент'
             axioma.news.admin.label: 'Новости'
 
-        If you want to change output of date format and locale in list - add 2 parameters to your services.yml:
+        If you want to change output of date format and locale in the list - add 2 parameters to your services.yml:
             axioma.news.date.locale: 'ru_RU'
             axioma.news.date.format: 'd MMMM y'
-
         Format options are listed here: http://userguide.icu-project.org/formatparse/datetime
 
+        If you want to change output of date format and locale in the form - add 2 parameters to your services.yml:
+            axioma.news.date.js_locale: 'ru'
+            axioma.news.date.js_format: 'dd.MM.yyyy'
+        Format options are listed here: http://api.jqueryui.com/datepicker/

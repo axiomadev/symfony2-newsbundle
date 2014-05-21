@@ -8,6 +8,8 @@ parameters:
 
     axioma.news.date.locale: 'ru_RU'
     axioma.news.date.format: "dd MMMM y' г.', HH:mm:ss"
+    axioma.news.date.js_locale: 'ru'
+    axioma.news.date.js_format: "dd.MM.yyyy"
     axioma.news.admin.group: 'Контент'
     axioma.news.admin.label: 'Новости'
 
@@ -18,3 +20,4 @@ services:
         arguments: [null, Axioma\NewsBundle\Entity\News, null, %axioma.news.image%]
         tags:
             - { name: sonata.admin, manager_type: orm, group: %axioma.news.admin.group%, label: %axioma.news.admin.label% }
+
