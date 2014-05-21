@@ -273,6 +273,8 @@ class NewsAdmin extends Admin
                     'required' => false,
                     'widget' => 'single_text',
                     'disabled' => true,
+                    'format' => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.js_format'),
+                    'culture' => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.js_locale'),
                     'read_only' => true
                 )
             )
@@ -283,6 +285,8 @@ class NewsAdmin extends Admin
                     'label' => 'admin.News.publishedAt',
                     'required' => true,
                     'widget' => 'single_text',
+                    'format' => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.js_format'),
+                    'culture' => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.js_locale'),
                     'years' => array(
                         'min' => date("Y"),
                         'max' => date("Y") + 2

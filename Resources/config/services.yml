@@ -8,6 +8,8 @@ parameters:
 
     axioma.news.date.locale: 'ru_RU'
     axioma.news.date.format: "dd MMMM y' г.', HH:mm:ss"
+    axioma.news.date.js_locale: 'ru'
+    axioma.news.date.js_format: "dd.MM.yyyy"
     axioma.news.admin.group: 'Контент'
     axioma.news.admin.label: 'Новости'
     axioma.news.admin.i18n_form_type: 'a2lix_translations_gedmo'
