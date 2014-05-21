@@ -219,8 +219,24 @@ class NewsAdmin extends Admin
     {
         $listMapper
             ->add('title', null, array('label' => 'admin.News.title',))
-            ->add('publishedAt', null, array('label' => 'admin.News.publishedAt',))
-            ->add('updatedAt', null, array('label' => 'admin.News.updatedAt',))
+            ->add(
+                'publishedAt',
+                null,
+                array(
+                    'pattern' => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.format'),
+                    'locale' => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.locale'),
+                    'label' => 'admin.News.publishedAt',
+                )
+            )
+            ->add(
+                'updatedAt',
+                null,
+                array(
+                    'pattern' => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.format'),
+                    'locale' => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.locale'),
+                    'label' => 'admin.News.updatedAt',
+                )
+            )
             ->add('isActive', null, array('label' => 'admin.News.isActive', 'editable' => true))
             ->add(
                 '_action',
