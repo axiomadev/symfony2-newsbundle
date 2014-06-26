@@ -36,6 +36,6 @@ class NewsRepository extends EntityRepository
             ->select('COUNT(n.id)')
             ->where('n.isActive = true');
 
-        return $qb->getQuery()->getResult();
+        return $qb->getQuery()->getSingleScalarResult();
     }
 }
