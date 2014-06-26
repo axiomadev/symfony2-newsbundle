@@ -10,7 +10,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Gedmo\Mapping\Annotation as Gedmo;
 
 /**
- * @ORM\Entity
+ * @ORM\Entity(repositoryClass="Axioma\NewsBundle\Entity\Repository\NewsRepository")
  * @ORM\Table(name="news", indexes={
  *      @ORM\Index(name="news_key_idx", columns={"slug"})
  * })
