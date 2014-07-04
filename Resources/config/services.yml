@@ -1,23 +1,15 @@
 parameters:
     axioma.news.image:
-        enabled:     1
+        enabled:     0
         required:    1
         max_size:    '2M'
         thumbs:      [ 'thumb', 'bigThumb' ]
         dimensions:  { thumb: {width: 300, height: 200}, bigThumb: {width: 500, height: 300}}
 
-    axioma.news.date.locale: 'ru_RU'
-    axioma.news.date.format: "dd MMMM y' г.', HH:mm:ss"
-    axioma.news.date.js_locale: 'ru'
-    axioma.news.date.js_format: "dd.MM.yyyy"
-    axioma.news.admin.group: 'Контент'
-    axioma.news.admin.label: 'Новости'
-
 services:
-
     axioma.admin.news:
-        class: Axioma\NewsBundle\Admin\NewsAdmin
-        arguments: [null, Axioma\NewsBundle\Entity\News, null, %axioma.news.image%]
+        class: %axioma.news.class.admin%
+        arguments: [null, %axioma.news.class.entity%, null, %axioma.news.image%]
         tags:
             - { name: sonata.admin, manager_type: orm, group: %axioma.news.admin.group%, label: %axioma.news.admin.label% }
 

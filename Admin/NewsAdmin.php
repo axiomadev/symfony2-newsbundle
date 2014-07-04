@@ -3,6 +3,7 @@
 namespace Axioma\NewsBundle\Admin;
 
 use Imagine\Gd\Imagine;
+use Doctrine\ORM\QueryBuilder;
 use Sonata\AdminBundle\Admin\Admin;
 use Sonata\AdminBundle\Datagrid\DatagridMapper;
 use Sonata\AdminBundle\Form\FormMapper;
@@ -35,6 +36,11 @@ class NewsAdmin extends Admin
      * @var array
      */
     public $dimensions;
+
+    /**
+     * @var boolean
+     */
+    protected $i18nSupport = false;
 
     /**
      * @param string $code
@@ -255,6 +261,8 @@ class NewsAdmin extends Admin
      */
     protected function configureFormFields(FormMapper $formMapper)
     {
+        $container = $this->getConfigurationPool()->getContainer();
+
         $formMapper
             ->add(
                 'slug',
@@ -321,24 +329,35 @@ class NewsAdmin extends Admin
             );
         }
 
-        $formMapper
-            ->add(
-                'title',
-                null,
-                array(
-                    'required' => true,
-                    'label' => 'admin.News.title',
+        if (!$this->i18nSupport) {
+            $formMapper
+                ->add(
+                    'title',
+                    null,
+                    array(
+                        'required' => true,
+                        'label' => 'admin.News.title',
+                    )
                 )
-            )
-            ->add(
-                'content',
-                'textarea',
-                array(
-                    'required' => true,
-                    'attr' => array('class' => 'tinymce'),
-                    'label' => 'admin.News.content',
-                )
-            );
+                ->add(
+                    'content',
+                    'textarea',
+                    array(
+                        'required' => true,
+                        'attr' => array('class' => 'tinymce'),
+                        'label' => 'admin.News.content',
+                    )
+                );
+        } else {
+            $transClass = $container->getParameter('axioma.news.class.entity');
+            $transField = $container->getParameter('axioma.news.admin.translation_field_alias');
+
+            $formMapper->add('translations', $transField, array(
+                'required'           => true,
+                'translatable_class' => $transClass,
+                'fields'             => $this->getI18nFields()
+            ));
+        }
     }
 
     /**
@@ -353,5 +372,38 @@ class NewsAdmin extends Admin
         if ($this->imageEnabled) {
             $this->deleteFiles($object);
         }
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function configure()
+    {
+        $container = $this->getConfigurationPool()->getContainer();
+        $this->i18nSupport = $container->getParameter('axioma.news.i18n');
+    }
+
+
+    /**
+     * Gets I18N fields for FormMapper.
+     *
+     * @return array
+     */
+    protected function getI18nFields()
+    {
+        return array(
+            'title' => array(
+                'field_type' => 'text',
+                'label' => 'admin.News.title'
+            ),
+            'content' => array(
+                'field_type' => 'textarea',
+                'label'      => 'admin.News.content',
+                'attr'       => array(
+                    'class'      => 'tinymce',
+                    'data-theme' => 'advanced'
+                )
+            )
+        );
     }
 }

@@ -18,11 +18,59 @@ class Configuration implements ConfigurationInterface
     public function getConfigTreeBuilder()
     {
         $treeBuilder = new TreeBuilder();
-        $rootNode = $treeBuilder->root('news');
 
-        // Here you should define the parameters that are allowed to
-        // configure your bundle. See the documentation linked above for
-        // more information on that topic.
+        $treeBuilder->root('axioma_news')
+            ->children()
+                ->booleanNode('i18n')
+                    ->defaultFalse()
+                ->end()
+                ->arrayNode('admin')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('translation_field_alias')
+                            ->defaultValue('a2lix_translations_gedmo')
+                            ->info(
+                                'Translation form type alias, which is used by FormMapper to map the translation fields. ' .
+                                'This property is ignored, if "i18n" is turned off.'
+                            )
+                        ->end()
+                        ->scalarNode('group')
+                            ->defaultValue('admin.News.group_label')
+                        ->end()
+                        ->scalarNode('label')
+                            ->defaultValue('admin.News.label')
+                        ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('class')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('entity')
+                            ->defaultValue('Axioma\NewsBundle\Entity\News')
+                        ->end()
+                        ->scalarNode('admin')
+                            ->defaultValue('Axioma\NewsBundle\Admin\NewsAdmin')
+                        ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('date')
+                    ->addDefaultsIfNotSet()
+                        ->children()
+                        ->scalarNode('locale')
+                            ->defaultValue('ru_RU')
+                        ->end()
+                        ->scalarNode('format')
+                            ->defaultValue('dd MMMM y\' г.\', HH:mm:ss')
+                        ->end()
+                        ->scalarNode('js_locale')
+                            ->defaultValue('ru')
+                        ->end()
+                        ->scalarNode('js_format')
+                            ->defaultValue('dd.MM.yyyy')
+                        ->end()
+                    ->end()
+                ->end()
+            ->end();
 
         return $treeBuilder;
     }

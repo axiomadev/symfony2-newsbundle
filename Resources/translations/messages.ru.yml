@@ -1,3 +1,5 @@
+admin.News.group_label: 'Контент'
+admin.News.label: 'Новости'
 admin.News.slug: 'Алиас'
 admin.News.slugHelp: 'Это поле представляет собой параметр URL: http://site.ru/news/{slug}.<br> Если оставить пустым - сгенерируется автоматически.'
 admin.News.title: 'Название'
