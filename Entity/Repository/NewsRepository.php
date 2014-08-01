@@ -20,6 +20,8 @@ class NewsRepository extends EntityRepository
     {
         $qb = $this->createQueryBuilder('n')
             ->where('n.isActive = true')
+            ->andWhere('n.publishedAt <= :dt')
+            ->setParameter('dt', new \DateTime())
             ->orderBy('n.publishedAt', 'DESC')
             ->setMaxResults($limit)
             ->setFirstResult($offset);
@@ -28,14 +30,16 @@ class NewsRepository extends EntityRepository
     }
 
     /**
-     * @return mixed
+     * @return int
      */
     public function getActiveNewsCount()
     {
         $qb = $this->createQueryBuilder('n')
             ->select('COUNT(n.id)')
-            ->where('n.isActive = true');
+            ->where('n.isActive = true')
+            ->andWhere('n.publishedAt <= :dt')
+            ->setParameter('dt', new \DateTime());
 
-        return $qb->getQuery()->getSingleScalarResult();
+        return (int) $qb->getQuery()->getSingleScalarResult();
     }
 }
