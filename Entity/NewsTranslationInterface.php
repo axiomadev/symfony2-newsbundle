@@ -2,6 +2,11 @@
 
 namespace Axioma\NewsBundle\Entity;
 
+/**
+ * Interface NewsTranslationInterface
+ *
+ * @package Axioma\NewsBundle\Entity
+ */
 interface NewsTranslationInterface
 {
     /**
@@ -13,4 +18,3 @@ interface NewsTranslationInterface
      */
     public function setObject($object);
 }
- 

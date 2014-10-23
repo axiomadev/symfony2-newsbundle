@@ -20,16 +20,4 @@ class NewsTranslation extends AbstractPersonalTranslation implements NewsTransla
      * @ORM\JoinColumn(name="object_id", referencedColumnName="id", onDelete="CASCADE", nullable=false)
      */
     protected $object;
-
-    /**
-     * @param string $locale
-     * @param string $field
-     * @param string $value
-     */
-    public function __construct($locale = null, $field = null, $value = null)
-    {
-        $this->setLocale($locale);
-        $this->setField($field);
-        $this->setContent($value);
-    }
 }

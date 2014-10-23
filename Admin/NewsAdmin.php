@@ -13,7 +13,9 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * News admin
+ * Class NewsAdmin
+ *
+ * @package Axioma\NewsBundle\Admin
  */
 class NewsAdmin extends Admin
 {

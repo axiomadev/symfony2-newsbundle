@@ -4,6 +4,6 @@ namespace Axioma\NewsBundle;
 
 use Symfony\Component\HttpKernel\Bundle\Bundle;
 
-class NewsBundle extends Bundle
+class AxiomaNewsBundle extends Bundle
 {
 }

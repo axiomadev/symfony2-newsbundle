@@ -70,17 +70,17 @@ interface NewsInterface
     /**
      * @return boolean
      */
-    public function getIsActive();
+    public function isActive();
 
     /**
-     * Method setUpdatedAt
+     * @return boolean
      */
-    public function setUpdatedAt();
+    public function getActive();
 
     /**
-     * @param boolean $isActive
+     * @param boolean $active
      */
-    public function setIsActive($isActive);
+    public function setActive($active);
 
     /**
      * Get file.
@@ -175,4 +175,9 @@ interface NewsInterface
      * @return \DateTime
      */
     public function getUpdatedAt();
+
+    /**
+     * Method setUpdatedAt
+     */
+    public function setUpdatedAt();
 }

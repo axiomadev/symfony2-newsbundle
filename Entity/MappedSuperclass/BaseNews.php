@@ -1,26 +1,31 @@
 <?php
 
-namespace Axioma\NewsBundle\Entity;
+namespace Axioma\NewsBundle\Entity\MappedSuperclass;
 
+use Axioma\NewsBundle\Entity\NewsInterface;
+use Axioma\NewsBundle\Entity\NewsTranslation;
+use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\Mapping AS ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\Validator\Constraints as Assert;
-use Doctrine\Common\Collections\ArrayCollection;
 
 /**
- * @ORM\MappedSuperclass
+ * Class BaseNews
  *
- * @UniqueEntity("slug")
+ * @package Axioma\NewsBundle\Entity\MappedSuperclass
+ *
+ * @ORM\MappedSuperclass
  *
  * @ORM\HasLifecycleCallbacks
  *
- * @Axioma\AdminBundle\Validator\Constraints\Translatable
- * @Gedmo\Mapping\Annotation\TranslationEntity(class="Axioma\NewsBundle\Entity\NewsTranslation")
+ * @UniqueEntity("slug")
  */
 class BaseNews implements NewsInterface
 {
     /**
+     * @var int
+     *
      * @ORM\Id
      * @ORM\Column(type="integer")
      * @ORM\GeneratedValue(strategy="AUTO")
@@ -28,52 +33,48 @@ class BaseNews implements NewsInterface
     protected $id;
 
     /**
+     * @var string
+     *
      * @ORM\Column(type="string", unique=true, length=255, nullable=false)
-     * @Gedmo\Mapping\Annotation\Slug(fields={"title"}, separator="_", updatable=false)
+     * @Gedmo\Mapping\Annotation\Slug(fields={"title"})
      */
     private $slug;
 
     /**
-     * @ORM\Column(name="title", type="string", length=255)
-     * @Assert\NotBlank
-     * @Assert\Length(
-     *      max="255"
-     * )
+     * @var string
+     *
+     * @ORM\Column(name="title", type="string", length=255, nullable=false)
+     * @Assert\NotBlank()
+     * @Assert\Length(max="255")
      * @Axioma\AdminBundle\Annotation\TranslatableFieldAnnotation(notNull=true)
      * @Gedmo\Mapping\Annotation\Translatable
      */
     protected $title;
 
     /**
-     * @ORM\Column(name="is_active", type="boolean", nullable=true)
+     * @var boolean
+     *
+     * @ORM\Column(name="is_active", type="boolean", nullable=false)
      */
-    protected $isActive;
+    protected $active = true;
 
     /**
-     * @ORM\Column(name="content", type="text")
-     * @Assert\NotBlank
+     * @var string
+     *
+     * @ORM\Column(name="content", type="text", nullable=false)
+     *
+     * @Assert\NotBlank()
      * @Axioma\AdminBundle\Annotation\TranslatableFieldAnnotation(notNull=true)
+     *
      * @Gedmo\Mapping\Annotation\Translatable
      */
     protected $content;
 
     /**
-     * @ORM\Column(name="image", type="string", length=255, nullable=true)
-     */
-    protected $image;
-
-    /**
-     * @ORM\Column(name="image_thumb", type="string", length=255, nullable=true)
-     */
-    protected $imageThumb;
-
-    /**
-     * @ORM\Column(name="image_big_thumb", type="string", length=255, nullable=true)
-     */
-    protected $imageBigThumb;
-
-    /**
-     * @ORM\Column(name="published_at", type="datetime")
+     *
+     * @var \DateTime
+     *
+     * @ORM\Column(name="published_at", type="datetime", nullable=false)
      * @Assert\NotBlank
      */
     protected $publishedAt;
@@ -81,16 +82,40 @@ class BaseNews implements NewsInterface
     /**
      * @var \DateTime
      *
-     * @ORM\Column(name="created_at", type="datetime")
+     * @ORM\Column(name="created_at", type="datetime", nullable=false)
      */
     protected $createdAt;
 
     /**
      * @var \DateTime
      *
-     * @ORM\Column(name="updated_at", type="datetime")
+     * @ORM\Column(name="updated_at", type="datetime", nullable=false)
      */
     protected $updatedAt;
+
+    /**
+     *
+     * @var string
+     *
+     * @ORM\Column(name="image", type="string", length=255, nullable=true)
+     */
+    protected $image;
+
+    /**
+     *
+     * @var string
+     *
+     * @ORM\Column(name="image_thumb", type="string", length=255, nullable=true)
+     */
+    protected $imageThumb;
+
+    /**
+     *
+     * @var string
+     *
+     * @ORM\Column(name="image_big_thumb", type="string", length=255, nullable=true)
+     */
+    protected $imageBigThumb;
 
     /**
      * Variable for file uploading
@@ -111,9 +136,25 @@ class BaseNews implements NewsInterface
     protected $translations;
 
     /**
+     * Constructor
+     */
+    public function __construct()
+    {
+        $this->translations = new ArrayCollection();
+    }
+
+    /**
+     * @return string
+     */
+    public function __toString()
+    {
+        return $this->getTitle() ?: '';
+    }
+
+    /**
      * Get id
      *
-     * @return int
+     * @return integer
      */
     public function getId()
     {
@@ -121,17 +162,17 @@ class BaseNews implements NewsInterface
     }
 
     /**
-     * @param string $title
+     * {@inheritdoc}
      */
     public function setTitle($title)
     {
         $this->title = $title;
+
+        return $this;
     }
 
     /**
-     * Get title
-     *
-     * @return string
+     * {@inheritdoc}
      */
     public function getTitle()
     {
@@ -139,17 +180,17 @@ class BaseNews implements NewsInterface
     }
 
     /**
-     * @param string $slug
+     * {@inheritdoc}
      */
     public function setSlug($slug)
     {
         $this->slug = $slug;
+
+        return $this;
     }
 
     /**
-     * Get slug
-     *
-     * @return string
+     * {@inheritdoc}
      */
     public function getSlug()
     {
@@ -157,33 +198,43 @@ class BaseNews implements NewsInterface
     }
 
     /**
-     * @param boolean $isActive
+     * {@inheritdoc}
      */
-    public function setIsActive($isActive)
+    public function isActive()
     {
-        $this->isActive = $isActive;
+        return $this->active;
     }
 
     /**
-     * @return boolean
+     * {@inheritdoc}
      */
-    public function getIsActive()
+    public function setActive($active)
     {
-        return $this->isActive;
+        $this->active = $active;
+
+        return $this;
     }
 
     /**
-     * @param mixed $content
+     * {@inheritdoc}
+     */
+    public function getActive()
+    {
+        return $this->active;
+    }
+
+    /**
+     * {@inheritdoc}
      */
     public function setContent($content)
     {
         $this->content = $content;
+
+        return $this;
     }
 
     /**
-     * Get content
-     *
-     * @return mixed
+     * {@inheritdoc}
      */
     public function getContent()
     {
@@ -191,10 +242,7 @@ class BaseNews implements NewsInterface
     }
 
     /**
-     * Set image
-     *
-     * @param string $image
-     * @return News
+     * {@inheritdoc}
      */
     public function setImage($image)
     {
@@ -204,9 +252,7 @@ class BaseNews implements NewsInterface
     }
 
     /**
-     * Get image
-     *
-     * @return string
+     * {@inheritdoc}
      */
     public function getImage()
     {
@@ -214,10 +260,7 @@ class BaseNews implements NewsInterface
     }
 
     /**
-     * Set image thumb
-     *
-     * @param string $image
-     * @return News
+     * {@inheritdoc}
      */
     public function setImageThumb($image)
     {
@@ -227,9 +270,7 @@ class BaseNews implements NewsInterface
     }
 
     /**
-     * Get image thumb
-     *
-     * @return string
+     * {@inheritdoc}
      */
     public function getImageThumb()
     {
@@ -237,10 +278,7 @@ class BaseNews implements NewsInterface
     }
 
     /**
-     * Set image big thumb
-     *
-     * @param string $image
-     * @return News
+     * {@inheritdoc}
      */
     public function setImageBigThumb($image)
     {
@@ -250,9 +288,7 @@ class BaseNews implements NewsInterface
     }
 
     /**
-     * Get image thumb
-     *
-     * @return string
+     * {@inheritdoc}
      */
     public function getImageBigThumb()
     {
@@ -260,17 +296,17 @@ class BaseNews implements NewsInterface
     }
 
     /**
-     * @param \DateTime $date
+     * {@inheritdoc}
      */
     public function setPublishedAt($date)
     {
         $this->publishedAt = $date;
+
+        return $this;
     }
 
     /**
-     * Get publishedAt
-     *
-     * @return \DateTime
+     * {@inheritdoc}
      */
     public function getPublishedAt()
     {
@@ -279,16 +315,18 @@ class BaseNews implements NewsInterface
 
     /**
      * @ORM\PrePersist
+     *
+     * @return $this
      */
     public function setCreatedAt()
     {
         $this->createdAt = new \Datetime();
+
+        return $this;
     }
 
     /**
-     * Get createdAt
-     *
-     * @return \DateTime
+     * {@inheritdoc}
      */
     public function getCreatedAt()
     {
@@ -298,48 +336,36 @@ class BaseNews implements NewsInterface
     /**
      * @ORM\PreUpdate
      * @ORM\PrePersist
+     *
+     * @return $this
      */
     public function setUpdatedAt()
     {
         $this->updatedAt = new \Datetime();
+
+        return $this;
     }
 
     /**
-     * Get updatedAt
-     *
-     * @return \DateTime
+     * {@inheritdoc}
      */
     public function getUpdatedAt()
     {
         return $this->updatedAt;
     }
 
-
-
-    /**
-     * @return string
-     */
-    public function __toString()
-    {
-        return (string)$this->getTitle();
-    }
-
-    /**
-     * Constructor
-     */
-    public function __construct()
-    {
-        $this->translations = new ArrayCollection();
-    }
-
     /**
      * Sets file.
      *
      * @param UploadedFile|null $file
+     *
+     * @return $this
      */
     public function setFile($file)
     {
         $this->file = $file;
+
+        return $this;
     }
 
     /**
@@ -386,11 +412,11 @@ class BaseNews implements NewsInterface
     /**
      * Add translations
      *
-     * @param NewsTranslationInterface $translation
+     * @param $translation
      *
-     * @return static
+     * @return $this
      */
-    public function addTranslation(NewsTranslationInterface $translation)
+    public function addTranslation($translation)
     {
         if (!$this->translations->contains($translation)) {
             $translation->setObject($this);
@@ -403,11 +429,11 @@ class BaseNews implements NewsInterface
     /**
      * Remove translations
      *
-     * @param NewsTranslationInterface $translation
+     * @param $translation
      *
-     * @return static
+     * @return $this
      */
-    public function removeTranslation(NewsTranslationInterface $translation)
+    public function removeTranslation($translation)
     {
         $this->translations->removeElement($translation);
 
@@ -417,7 +443,7 @@ class BaseNews implements NewsInterface
     /**
      * Get translations
      *
-     * @return NewsTranslationInterface[]
+     * @return ArrayCollection
      */
     public function getTranslations()
     {
