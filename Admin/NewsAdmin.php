@@ -237,21 +237,26 @@ class NewsAdmin extends Admin
                 'publishedAt',
                 null,
                 [
-                    'pattern' => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.format'),
-                    'locale'  => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.locale'),
                     'label'   => 'admin.news.publishedAt',
+                    'pattern' => 'd MMMM y',
                 ]
             )
             ->add(
                 'updatedAt',
                 null,
                 [
-                    'pattern' => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.format'),
-                    'locale'  => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.locale'),
                     'label'   => 'admin.news.updatedAt',
+                    'pattern' => 'd MMMM y HH:mm:ss',
                 ]
             )
-            ->add('active', null, ['label' => 'admin.news.active', 'editable' => true])
+            ->add(
+                'active',
+                null,
+                [
+                    'label'    => 'admin.news.active',
+                    'editable' => true
+                ]
+            )
             ->add(
                 '_action',
                 '_action',
@@ -355,31 +360,14 @@ class NewsAdmin extends Admin
                 ]
             )
             ->add(
-                'createdAt',
-                'genemu_jquerydate',
-                [
-                    'label'     => 'admin.news.createdAt',
-                    'required'  => false,
-                    'widget'    => 'single_text',
-                    'disabled'  => true,
-                    'format'    => $container->getParameter(
-                        'axioma.news.date.js_format'
-                    ),
-                    'culture'   => $container->getParameter(
-                        'axioma.news.date.js_locale'
-                    ),
-                    'read_only' => true
-                ]
-            )
-            ->add(
                 'publishedAt',
                 'genemu_jquerydate',
                 [
                     'label'    => 'admin.news.publishedAt',
                     'required' => true,
                     'widget'   => 'single_text',
-                    'format'   => $container->getParameter('axioma.news.date.js_format'),
-                    'culture'  => $container->getParameter('axioma.news.date.js_locale'),
+                    'format'   => $container->getParameter('axioma.news.date.format'),
+                    'culture'  => $container->getParameter('axioma.news.date.locale'),
                     'years'    => [
                         'min' => date("Y"),
                         'max' => date("Y") + 2
@@ -387,6 +375,41 @@ class NewsAdmin extends Admin
                 ]
             )
             ->add('active', null, ['label' => 'admin.news.active']);
+
+        $isUpdate = $this->getSubject()->getId();
+        if ($isUpdate) {
+
+            $formatter = new \IntlDateFormatter(
+                \Locale::getDefault(),
+                \IntlDateFormatter::MEDIUM,
+                \IntlDateFormatter::MEDIUM,
+                date_default_timezone_get()
+            );
+            $formatter->setLenient(false);
+
+            $formMapper
+                ->add(
+                    'createdAt',
+                    'text',
+                    [
+                        'label'     => 'admin.news.createdAt',
+                        'required'  => false,
+                        'disabled'  => true,
+                        'data' => $formatter->format($this->getSubject()->getCreatedAt())
+                    ]
+                )
+                ->add(
+                    'updatedAt',
+                    'text',
+                    [
+                        'label'     => 'admin.news.createdAt',
+                        'required'  => false,
+                        'disabled'  => true,
+                        'data'     => $formatter->format($this->getSubject()->getUpdatedAt())
+                    ]
+                );
+        }
+
 
         if ($this->imageEnabled) {
 

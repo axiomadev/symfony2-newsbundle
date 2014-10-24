@@ -37,9 +37,7 @@ class AxiomaNewsExtension extends Extension
             ),
             'date' => array(
                 'locale' => 'axioma.news.date.locale',
-                'js_locale' => 'axioma.news.date.js_locale',
                 'format' => 'axioma.news.date.format',
-                'js_format' => 'axioma.news.date.js_format',
             )
         ));
 
