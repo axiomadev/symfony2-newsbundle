@@ -216,8 +216,8 @@ class NewsAdmin extends Admin
     protected function configureDatagridFilters(DatagridMapper $mapper)
     {
         $mapper
-            ->add('title', null, array('label' => 'admin.News.title',))
-            ->add('isActive', null, array('label' => 'admin.News.isActive'));
+            ->add('title', null, array('label' => 'admin.news.title',))
+            ->add('active', null, array('label' => 'admin.news.active'));
     }
 
     /**
@@ -226,14 +226,14 @@ class NewsAdmin extends Admin
     protected function configureListFields(ListMapper $listMapper)
     {
         $listMapper
-            ->add('title', null, array('label' => 'admin.News.title',))
+            ->add('title', null, array('label' => 'admin.news.title',))
             ->add(
                 'publishedAt',
                 null,
                 array(
                     'pattern' => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.format'),
                     'locale' => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.locale'),
-                    'label' => 'admin.News.publishedAt',
+                    'label' => 'admin.news.publishedAt',
                 )
             )
             ->add(
@@ -242,10 +242,10 @@ class NewsAdmin extends Admin
                 array(
                     'pattern' => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.format'),
                     'locale' => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.locale'),
-                    'label' => 'admin.News.updatedAt',
+                    'label' => 'admin.news.updatedAt',
                 )
             )
-            ->add('isActive', null, array('label' => 'admin.News.isActive', 'editable' => true))
+            ->add('active', null, array('label' => 'admin.news.active', 'editable' => true))
             ->add(
                 '_action',
                 '_action',
@@ -271,15 +271,15 @@ class NewsAdmin extends Admin
                 null,
                 array(
                     'required' => false,
-                    'label' => 'admin.News.slug',
-                    'help' => 'admin.News.slugHelp'
+                    'label' => 'admin.news.slug',
+                    'help' => 'admin.news.slugHelp'
                 )
             )
             ->add(
                 'createdAt',
                 'genemu_jquerydate',
                 array(
-                    'label' => 'admin.News.createdAt',
+                    'label' => 'admin.news.createdAt',
                     'required' => false,
                     'widget' => 'single_text',
                     'disabled' => true,
@@ -292,7 +292,7 @@ class NewsAdmin extends Admin
                 'publishedAt',
                 'genemu_jquerydate',
                 array(
-                    'label' => 'admin.News.publishedAt',
+                    'label' => 'admin.news.publishedAt',
                     'required' => true,
                     'widget' => 'single_text',
                     'format' => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.js_format'),
@@ -303,7 +303,7 @@ class NewsAdmin extends Admin
                     )
                 )
             )
-            ->add('isActive', null, array('label' => 'admin.News.isActive'));
+            ->add('ative', null, array('label' => 'admin.news.active'));
 
         if ($this->imageEnabled) {
 
@@ -317,7 +317,7 @@ class NewsAdmin extends Admin
                 'file',
                 'image',
                 array(
-                    'label' => 'admin.News.file',
+                    'label' => 'admin.news.file',
                     'required' => $required,
                     'path' => $path,
                     'width' => 300,
@@ -338,7 +338,7 @@ class NewsAdmin extends Admin
                     null,
                     array(
                         'required' => true,
-                        'label' => 'admin.News.title',
+                        'label' => 'admin.news.title',
                     )
                 )
                 ->add(
@@ -347,7 +347,7 @@ class NewsAdmin extends Admin
                     array(
                         'required' => true,
                         'attr' => array('class' => 'tinymce'),
-                        'label' => 'admin.News.content',
+                        'label' => 'admin.news.content',
                     )
                 );
         } else {
@@ -396,11 +396,11 @@ class NewsAdmin extends Admin
         return array(
             'title' => array(
                 'field_type' => 'text',
-                'label' => 'admin.News.title'
+                'label' => 'admin.news.title'
             ),
             'content' => array(
                 'field_type' => 'textarea',
-                'label'      => 'admin.News.content',
+                'label'      => 'admin.news.content',
                 'attr'       => array(
                     'class'      => 'tinymce',
                     'data-theme' => 'advanced'
