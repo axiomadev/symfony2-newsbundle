@@ -35,6 +35,11 @@ class NewsAdmin extends Admin
     public $thumbs;
 
     /**
+     * @var string
+     */
+    public $imageMaxSize;
+
+    /**
      * @var array
      */
     public $dimensions;
@@ -57,6 +62,7 @@ class NewsAdmin extends Admin
         $this->imageEnabled = $imageParameters['enabled'];
         $this->imageRequired = $imageParameters['required'];
         $this->thumbs = $imageParameters['thumbs'];
+        $this->imageMaxSize = $imageParameters['max_size'];
         $this->dimensions = $imageParameters['dimensions'];
     }
 
@@ -216,8 +222,8 @@ class NewsAdmin extends Admin
     protected function configureDatagridFilters(DatagridMapper $mapper)
     {
         $mapper
-            ->add('title', null, array('label' => 'admin.news.title',))
-            ->add('active', null, array('label' => 'admin.news.active'));
+            ->add('title', null, ['label' => 'admin.news.title',])
+            ->add('active', null, ['label' => 'admin.news.active']);
     }
 
     /**
@@ -226,35 +232,35 @@ class NewsAdmin extends Admin
     protected function configureListFields(ListMapper $listMapper)
     {
         $listMapper
-            ->add('title', null, array('label' => 'admin.news.title',))
+            ->add('title', null, ['label' => 'admin.news.title',])
             ->add(
                 'publishedAt',
                 null,
-                array(
+                [
                     'pattern' => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.format'),
-                    'locale' => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.locale'),
-                    'label' => 'admin.news.publishedAt',
-                )
+                    'locale'  => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.locale'),
+                    'label'   => 'admin.news.publishedAt',
+                ]
             )
             ->add(
                 'updatedAt',
                 null,
-                array(
+                [
                     'pattern' => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.format'),
-                    'locale' => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.locale'),
-                    'label' => 'admin.news.updatedAt',
-                )
+                    'locale'  => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.locale'),
+                    'label'   => 'admin.news.updatedAt',
+                ]
             )
-            ->add('active', null, array('label' => 'admin.news.active', 'editable' => true))
+            ->add('active', null, ['label' => 'admin.news.active', 'editable' => true])
             ->add(
                 '_action',
                 '_action',
-                array(
-                    'actions' => array(
-                        'edit' => array(),
-                        'delete' => array(),
-                    )
-                )
+                [
+                    'actions' => [
+                        'edit'   => [],
+                        'delete' => [],
+                    ]
+                ]
             );
     }
 
@@ -265,45 +271,122 @@ class NewsAdmin extends Admin
     {
         $container = $this->getConfigurationPool()->getContainer();
 
+        $useTabs = $container->getParameter('axioma.page.admin.use_tabs');
+
+        if ($this->i18nSupport) {
+            $transClass = $container->getParameter('axioma.news.class.entity');
+            $transField = $container->getParameter('axioma.news.admin.translation_field_alias');
+
+            if ($useTabs) {
+                $formMapper
+                    ->with('admin.news.tabGeneral', ['tab' => true])
+                    ->with('');
+            } else {
+                $formMapper->with('admin.news.tabGeneral', ['class' => 'col-md-8']);
+            }
+
+            $formMapper->add(
+                'translations',
+                $transField,
+                [
+                    'required'           => true,
+                    'translatable_class' => $transClass,
+                    'fields'             => $this->getI18nFields()
+                ]
+            );
+
+            if ($useTabs) {
+                $formMapper->end();
+            }
+            $formMapper->end();
+
+        } else {
+
+            if ($useTabs) {
+                $formMapper
+                    ->with('admin.news.tabGeneral', ['tab' => true])
+                    ->with('');
+            } else {
+                $formMapper->with('admin.news.tabGeneral', ['class' => 'col-md-8']);
+            }
+
+            $formMapper
+                ->add(
+                    'title',
+                    null,
+                    [
+                        'required' => true,
+                        'label'    => 'admin.news.title',
+                    ]
+                )
+                ->add(
+                    'content',
+                    'textarea',
+                    [
+                        'required' => true,
+                        'attr'     => ['class' => 'tinymce'],
+                        'label'    => 'admin.news.content',
+                    ]
+                );
+
+            if ($useTabs) {
+                $formMapper->end();
+            }
+            $formMapper->end();
+
+        }
+
+        if ($useTabs) {
+            $formMapper
+                ->with('admin.news.tabOptions', ['tab' => true])
+                ->with('');
+        } else {
+            $formMapper->with('admin.news.tabOptions', ['class' => 'col-md-4']);
+        }
+
         $formMapper
             ->add(
                 'slug',
                 null,
-                array(
+                [
                     'required' => false,
-                    'label' => 'admin.news.slug',
-                    'help' => 'admin.news.slugHelp'
-                )
+                    'label'    => 'admin.news.slug',
+                    'help'     => 'admin.news.slugHelp'
+                ]
             )
             ->add(
                 'createdAt',
                 'genemu_jquerydate',
-                array(
-                    'label' => 'admin.news.createdAt',
-                    'required' => false,
-                    'widget' => 'single_text',
-                    'disabled' => true,
-                    'format' => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.js_format'),
-                    'culture' => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.js_locale'),
+                [
+                    'label'     => 'admin.news.createdAt',
+                    'required'  => false,
+                    'widget'    => 'single_text',
+                    'disabled'  => true,
+                    'format'    => $container->getParameter(
+                        'axioma.news.date.js_format'
+                    ),
+                    'culture'   => $container->getParameter(
+                        'axioma.news.date.js_locale'
+                    ),
                     'read_only' => true
-                )
+                ]
             )
             ->add(
                 'publishedAt',
                 'genemu_jquerydate',
-                array(
-                    'label' => 'admin.news.publishedAt',
+                [
+                    'label'    => 'admin.news.publishedAt',
                     'required' => true,
-                    'widget' => 'single_text',
-                    'format' => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.js_format'),
-                    'culture' => $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.date.js_locale'),
-                    'years' => array(
+                    'widget'   => 'single_text',
+                    'format'   => $container->getParameter('axioma.news.date.js_format'),
+                    'culture'  => $container->getParameter('axioma.news.date.js_locale'),
+                    'years'    => [
                         'min' => date("Y"),
                         'max' => date("Y") + 2
-                    )
-                )
+                    ]
+                ]
             )
-            ->add('ative', null, array('label' => 'admin.news.active'));
+            ->add('active', null, ['label' => 'admin.news.active']);
 
         if ($this->imageEnabled) {
 
@@ -311,55 +394,26 @@ class NewsAdmin extends Admin
             $path = $obj->getId() ? $obj->getImage() : '';
             $required = $this->imageRequired && !$obj->getId();
 
-            $config = $this->getConfigurationPool()->getContainer()->getParameter('axioma.news.image');
-
             $formMapper->add(
                 'file',
                 'image',
-                array(
-                    'label' => 'admin.news.file',
-                    'required' => $required,
-                    'path' => $path,
-                    'width' => 300,
-                    'height' => 300,
-                    'constraints' => array(
-                        new Assert\Image(array(
-                            'maxSize' => $config['max_size']
-                        ))
-                    )
-                )
+                [
+                    'label'       => 'admin.news.file',
+                    'required'    => $required,
+                    'path'        => $path,
+                    'width'       => 300,
+                    'constraints' => [
+                        new Assert\Image(['maxSize' => $this->imageMaxSize])
+                    ]
+                ]
             );
         }
 
-        if (!$this->i18nSupport) {
-            $formMapper
-                ->add(
-                    'title',
-                    null,
-                    array(
-                        'required' => true,
-                        'label' => 'admin.news.title',
-                    )
-                )
-                ->add(
-                    'content',
-                    'textarea',
-                    array(
-                        'required' => true,
-                        'attr' => array('class' => 'tinymce'),
-                        'label' => 'admin.news.content',
-                    )
-                );
-        } else {
-            $transClass = $container->getParameter('axioma.news.class.entity');
-            $transField = $container->getParameter('axioma.news.admin.translation_field_alias');
-
-            $formMapper->add('translations', $transField, array(
-                'required'           => true,
-                'translatable_class' => $transClass,
-                'fields'             => $this->getI18nFields()
-            ));
+        if ($useTabs) {
+            $formMapper->end();
         }
+        $formMapper->end();
+
     }
 
     /**
@@ -393,19 +447,19 @@ class NewsAdmin extends Admin
      */
     protected function getI18nFields()
     {
-        return array(
-            'title' => array(
+        return [
+            'title'   => [
                 'field_type' => 'text',
-                'label' => 'admin.news.title'
-            ),
-            'content' => array(
+                'label'      => 'admin.news.title'
+            ],
+            'content' => [
                 'field_type' => 'textarea',
                 'label'      => 'admin.news.content',
-                'attr'       => array(
+                'attr'       => [
                     'class'      => 'tinymce',
                     'data-theme' => 'advanced'
-                )
-            )
-        );
+                ]
+            ]
+        ];
     }
 }
