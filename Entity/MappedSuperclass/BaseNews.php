@@ -395,7 +395,7 @@ class BaseNews implements NewsInterface
      */
     public function getRootWebPath()
     {
-        return realpath(__DIR__ . '/../../../../../../web');
+        return realpath(__DIR__ . '/../../../../../../../web');
     }
 
     /**
