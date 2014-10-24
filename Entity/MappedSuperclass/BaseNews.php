@@ -38,7 +38,7 @@ class BaseNews implements NewsInterface
      * @ORM\Column(type="string", unique=true, length=255, nullable=false)
      * @Gedmo\Mapping\Annotation\Slug(fields={"title"})
      */
-    private $slug;
+    protected $slug;
 
     /**
      * @var string
