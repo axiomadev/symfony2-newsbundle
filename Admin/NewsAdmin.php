@@ -221,9 +221,22 @@ class NewsAdmin extends Admin
      */
     protected function configureDatagridFilters(DatagridMapper $mapper)
     {
-        $mapper
-            ->add('title', null, ['label' => 'admin.news.title',])
-            ->add('active', null, ['label' => 'admin.news.active']);
+        if ($this->i18nSupport) {
+
+            $mapper->add(
+                'title',
+                'doctrine_orm_callback',
+                [
+                    'callback' => [$this, 'getTitleFilter'],
+                    'label'    => 'admin.news.title'
+                ]
+            );
+
+        } else {
+            $mapper->add('title', null, ['label' => 'admin.page.title']);
+        }
+
+        $mapper->add('active', null, ['label' => 'admin.news.active']);
     }
 
     /**
@@ -484,5 +497,28 @@ class NewsAdmin extends Admin
                 ]
             ]
         ];
+    }
+
+    /**
+     * Gets title filter.
+     *
+     * @param QueryBuilder $queryBuilder
+     * @param string       $alias
+     * @param string       $field
+     * @param array        $value
+     */
+    public function getTitleFilter($queryBuilder, $alias, $field, $value)
+    {
+        if (!$value['value']) {
+            return;
+        }
+
+        if ($this->i18nSupport) {
+            $queryBuilder
+                ->leftJoin(sprintf('%s.translations', $alias), 't')
+                ->where(sprintf('%s.title LIKE :value', $alias))
+                ->orWhere('t.field = :titleField AND t.content LIKE :value')
+                ->setParameters(['titleField' => 'title', 'value' => '%' . $value['value'] . '%']);
+        }
     }
 }
