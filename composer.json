@@ -24,7 +24,7 @@
         "sonata-project/doctrine-extensions": "1.0.0",
 
         "a2lix/translation-form-bundle": "1.*@dev",
-        "stof/doctrine-extensions-bundle": "1.1.x-dev",
+        "stof/doctrine-extensions-bundle": "1.1.*@dev",
         "imagine/imagine": "v0.6.1"
     },
 
